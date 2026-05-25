@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Demo Giải Thuật Tìm Kiếm Tuyến Tính</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+header{
+    text-align:center;
+    padding:30px 20px;
+}
+
+header h1{
+    font-size:42px;
+    color:#38bdf8;
+    margin-bottom:10px;
+}
+
+header p{
+    color:#cbd5e1;
+    font-size:18px;
+}
+
+.container{
+    width:95%;
+    max-width:1300px;
+    margin:auto;
+    display:grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap:25px;
+    margin-bottom:40px;
+}
+
+.card{
+    background: rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:22px;
+    padding:25px;
+    backdrop-filter: blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#7dd3fc;
+}
+
+.array-box{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+    min-height:120px;
+}
+
+.item{
+    width:65px;
+    height:65px;
+    border-radius:16px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:22px;
+    font-weight:bold;
+    background:#334155;
+    transition:0.4s;
+    border:2px solid transparent;
+}
+
+.checking{
+    background:#facc15;
+    color:black;
+    transform:scale(1.1);
+    border-color:white;
+}
+
+.found{
+    background:#22c55e;
+    color:white;
+    transform:scale(1.2);
+}
+
+.not-found{
+    background:#ef4444;
+}
+
+.controls{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+input{
+    flex:1;
+    min-width:180px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    outline:none;
+    font-size:16px;
+}
+
+button{
+    padding:14px 22px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+    font-size:15px;
+}
+
+.btn-search{
+    background:#38bdf8;
+    color:#0f172a;
+}
+
+.btn-search:hover{
+    transform:translateY(-2px);
+}
+
+.btn-random{
+    background:#8b5cf6;
+    color:white;
+}
+
+.info{
+    margin-top:25px;
+    line-height:1.8;
+}
+
+.step{
+    padding:12px;
+    margin-bottom:12px;
+    border-left:5px solid #38bdf8;
+    background:rgba(255,255,255,0.04);
+    border-radius:10px;
+}
+
+.complexity{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    margin-top:20px;
+}
+
+.box{
+    padding:20px;
+    border-radius:18px;
+    background:#1e293b;
+    text-align:center;
+}
+
+.box h3{
+    margin-bottom:10px;
+    color:#38bdf8;
+}
+
+.legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-top:25px;
+}
+
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.color{
+    width:24px;
+    height:24px;
+    border-radius:8px;
+}
+
+.note{
+    margin-top:25px;
+    background:rgba(255,255,255,0.05);
+    padding:18px;
+    border-radius:15px;
+    line-height:1.8;
+}
+
+.code{
+    background:#020617;
+    padding:18px;
+    border-radius:15px;
+    margin-top:20px;
+    overflow:auto;
+    color:#38bdf8;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#94a3b8;
+}
+
+@media(max-width:900px){
+    .container{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 Giải Thuật Tìm Kiếm Tuyến Tính</h1>
+    <p>Demo trực quan - dễ hiểu - sinh động cho mảng cơ sở</p>
+</header>
+
+<div class="container">
+
+    <!-- DEMO -->
+    <div class="card">
+        <h2>🎮 Mô Phỏng Tìm Kiếm</h2>
+
+        <p>
+            Nhập số cần tìm trong mảng rồi nhấn <b>Tìm Kiếm</b>
+        </p>
+
+        <div class="controls">
+            <input type="number" id="target" placeholder="Ví dụ: 18">
+            <button class="btn-search" onclick="linearSearch()">
+                Tìm Kiếm
+            </button>
+            <button class="btn-random" onclick="generateArray()">
+                Tạo Mảng Mới
+            </button>
+        </div>
+
+        <div class="array-box" id="arrayBox"></div>
+
+        <div class="note" id="result">
+            💡 Thuật toán sẽ duyệt lần lượt từng phần tử từ trái sang phải.
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="color" style="background:#334155"></div>
+                Chưa kiểm tra
+            </div>
+
+            <div class="legend-item">
+                <div class="color" style="background:#facc15"></div>
+                Đang kiểm tra
+            </div>
+
+            <div class="legend-item">
+                <div class="color" style="background:#22c55e"></div>
+                Đã tìm thấy
+            </div>
+
+            <div class="legend-item">
+                <div class="color" style="background:#ef4444"></div>
+                Không tìm thấy
+            </div>
+        </div>
+    </div>
+
+    <!-- THÔNG TIN -->
+    <div class="card">
+        <h2>📚 Ý Tưởng Thuật Toán</h2>
+
+        <div class="info">
+
+            <div class="step">
+                <b>Bước 1:</b> Bắt đầu từ phần tử đầu tiên của mảng.
+            </div>
+
+            <div class="step">
+                <b>Bước 2:</b> So sánh phần tử hiện tại với giá trị cần tìm.
+            </div>
+
+            <div class="step">
+                <b>Bước 3:</b> Nếu trùng → kết thúc và trả về vị trí.
+            </div>
+
+            <div class="step">
+                <b>Bước 4:</b> Nếu chưa trùng → chuyển sang phần tử tiếp theo.
+            </div>
+
+            <div class="step">
+                <b>Bước 5:</b> Nếu duyệt hết mảng mà chưa thấy → không tồn tại.
+            </div>
+
+        </div>
+
+        <h2 style="margin-top:30px">⚡ Độ Phức Tạp</h2>
+
+        <div class="complexity">
+
+            <div class="box">
+                <h3>Best Case</h3>
+                <p>O(1)</p>
+                <small>Tìm thấy ngay đầu mảng</small>
+            </div>
+
+            <div class="box">
+                <h3>Worst Case</h3>
+                <p>O(n)</p>
+                <small>Duyệt toàn bộ mảng</small>
+            </div>
+
+            <div class="box">
+                <h3>Memory</h3>
+                <p>O(1)</p>
+                <small>Không tốn thêm bộ nhớ</small>
+            </div>
+
+        </div>
+
+        <h2 style="margin-top:30px">🧠 Nên Dùng Khi Nào?</h2>
+
+        <div class="note">
+            ✅ Dữ liệu ít hoặc nhỏ <br>
+            ✅ Mảng chưa sắp xếp <br>
+            ✅ Cần code đơn giản, dễ hiểu <br>
+            ✅ Phù hợp cho người mới học thuật toán <br><br>
+
+            ❌ Không phù hợp với dữ liệu quá lớn vì phải duyệt tuần tự.
+        </div>
+
+        <h2 style="margin-top:30px">🎨 Ghi Chú Màu Sắc</h2>
+
+        <div class="note">
+            🔵 Xanh dương: Giao diện chính tạo cảm giác công nghệ <br>
+            🟡 Vàng: Đang kiểm tra phần tử <br>
+            🟢 Xanh lá: Tìm thấy kết quả thành công <br>
+            🔴 Đỏ: Không tìm thấy <br>
+            ⚫ Xám đậm: Phần tử chưa được duyệt
+        </div>
+
+        <div class="code">
+<pre>
+for(i = 0; i &lt; n; i++){
+   if(arr[i] == x){
+      return i;
+   }
+}
+</pre>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    🚀 Demo HTML + CSS + JavaScript | Linear Search Visualization
+</footer>
+
+<script>
+
+let arr = [];
+
+function generateArray(){
+
+    arr = [];
+
+    for(let i=0;i<10;i++){
+        arr.push(Math.floor(Math.random()*50)+1);
+    }
+
+    renderArray();
+}
+
+function renderArray(){
+
+    const box = document.getElementById("arrayBox");
+
+    box.innerHTML = "";
+
+    arr.forEach((num,index)=>{
+
+        const div = document.createElement("div");
+
+        div.className = "item";
+        div.innerText = num;
+
+        div.id = "item-"+index;
+
+        box.appendChild(div);
+    });
+}
+
+async function linearSearch(){
+
+    const target = parseInt(document.getElementById("target").value);
+
+    const result = document.getElementById("result");
+
+    if(isNaN(target)){
+        result.innerHTML = "⚠️ Vui lòng nhập số cần tìm!";
+        return;
+    }
+
+    resetColors();
+
+    for(let i=0;i<arr.length;i++){
+
+        const item = document.getElementById("item-"+i);
+
+        item.classList.add("checking");
+
+        result.innerHTML =
+        `🔎 Đang kiểm tra phần tử thứ ${i} có giá trị ${arr[i]}`;
+
+        await sleep(700);
+
+        if(arr[i] === target){
+
+            item.classList.remove("checking");
+            item.classList.add("found");
+
+            result.innerHTML =
+            `✅ Đã tìm thấy số <b>${target}</b> tại vị trí <b>${i}</b>`;
+
+            return;
+        }
+
+        item.classList.remove("checking");
+    }
+
+    result.innerHTML =
+    `❌ Không tìm thấy số ${target} trong mảng`;
+
+    document.querySelectorAll(".item").forEach(e=>{
+        e.classList.add("not-found");
+    });
+}
+
+function resetColors(){
+
+    document.querySelectorAll(".item").forEach(e=>{
+
+        e.classList.remove(
+            "checking",
+            "found",
+            "not-found"
+        );
+    });
+}
+
+function sleep(ms){
+    return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+generateArray();
+
+</script>
+
+</body>
+</html>
